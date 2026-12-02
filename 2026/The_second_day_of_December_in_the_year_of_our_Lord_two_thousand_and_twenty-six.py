@@ -29,6 +29,13 @@ class Waypoint:
         self.color = color
         self.next_waypoint = next_waypoint
 
+    def __repr__(self, _quit=None):
+        if _quit is None:
+            _quit = self
+        if self.next_waypoint is _quit:
+            return f"{self.color} -> ..."
+        return f"{self.color} -> {self.next_waypoint.__repr__(_quit)}"
+
 waypoints = red_waypoint = Waypoint("r", Waypoint("o", Waypoint("y", Waypoint("g", Waypoint("b", violet_waypoint := Waypoint("v"))))))
 violet_waypoint.next_waypoint = red_waypoint
 
@@ -44,14 +51,15 @@ class RobotTrain:
                 self.node = self.node.next_waypoint
                 self.steps += 1
     def __repr__(self):
-        return f""" o     @ *
-   O o     0
-=======    \\* /
-  |   |     ||
-  #####========\\
-  ##{self.node.color}##={self.steps: ^6}=|
-  #####========/
-  ( )-( )    o-o
+        return f"""   o     @ *
+     O o     0
+  =======    \\* /
+    |   |     ||
+    #####========\\
+    ##{self.node.color}##={self.steps: ^6}=|
+    #####========/
+    ( )-( )    o-o
+... -> {self.node!r}
 """
 
 class HyperRobotTrain(RobotTrain):
