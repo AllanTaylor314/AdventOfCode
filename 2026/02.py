@@ -30,10 +30,10 @@ timer_part1_end=timer_part2_start=perf_counter()
 ############################## PART 2 ##############################
 p2 = 0
 available_moves = Counter(line)
-for b in base[0] + base[:0:-1]:
-    p2 += available_moves[b] * len(base)
-    if b != base[0]:
-        p2 -= 1
+steps = [available_moves[b] for b in base[0] + base[:0:-1]]
+while steps[-1] == 0:
+    steps.pop()
+p2 = sum(steps) * len(base) - len(steps) + 1
 
 print("Part 2:",p2)
 timer_part2_end=timer_script_end=perf_counter()
