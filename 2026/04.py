@@ -25,27 +25,18 @@ def validate_barcode(target, num_steps):
             return False
     return "".join(c or "_" for c in base)
 
-p1 = 0
-for line in lines:
-    for i in range(1, len(line) + 1):
-        res = validate_barcode(line, i)
-        if res:
-            p1 += i
-            break
-    else:
-        raise ValueError("idk")
+def min_cost(barcode):
+    for i in range(1, len(barcode) + 1):
+        if validate_barcode(barcode, i):
+            return i
+    raise ValueError(f"Somehow it didn't find the min length for {barcode}")
+
+p1 = sum(map(min_cost, lines))
 
 print("Part 1:",p1)
 timer_part1_end=timer_part2_start=perf_counter()
 ############################## PART 2 ##############################
-line = "".join(lines)
-for i in range(1, len(line) + 1):
-    res = validate_barcode(line, i)
-    if res:
-        p2 = i
-        break
-else:
-    raise ValueError("idk")
+p2 = min_cost("".join(lines))
 
 print("Part 2:",p2)
 timer_part2_end=timer_script_end=perf_counter()
