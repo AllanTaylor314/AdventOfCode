@@ -53,18 +53,17 @@ p1 = sum(reachable)
 print("Part 1:",p1) # not 2339
 timer_part1_end=timer_part2_start=perf_counter()
 ############################## PART 2 ##############################
-reachable2 = {0}
 go = True
 while go:
     go = False
-    for i in sorted(reachable2):
+    for i in sorted(reachable):
         for b in buttons:
             r = b(i)
-            if r < 10000 and r not in reachable2:
-                reachable2.add(r)
+            if r < 10000 and r not in reachable:
+                reachable.add(r)
                 go = True
 
-p2 = sum(reachable2)
+p2 = sum(reachable)
 print("Part 2:",p2)
 timer_part2_end=timer_script_end=perf_counter()
 print(f"""Execution times (sec)
