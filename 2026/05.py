@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 from time import perf_counter
-from itertools import combinations
+import re
 timer_script_start=perf_counter()
 SCRIPT_PATH=Path(os.path.realpath(__file__))
 INPUT_PATH=SCRIPT_PATH.parent.parent/"inputs"/Path(SCRIPT_PATH.parent.name,SCRIPT_PATH.stem+".txt")
@@ -9,16 +9,36 @@ DIRECTIONS = [(-1,0),(-1,1),(0,1),(1,1),(1,0),(1,-1),(0,-1),(-1,-1)][::2]
 def add(*ps): return tuple(map(sum,zip(*ps)))
 timer_parse_start=perf_counter()
 ############################## PARSER ##############################
-test_buttons = [
-    lambda x: x*10+9,
-    lambda x: x*9,
-    lambda x: x//2,
-    lambda x: int(str(x).replace("1","9")),
-    lambda x: int(oct(x)[2:]),
-    lambda x: x//10,
-]
-# Real buttons were hardcoded based on input. Not included in commit
-buttons = test_buttons
+with open(INPUT_PATH) as file:
+    button_strs = file.read().split()
+
+def funky_button(button: str):
+    # [A] append
+    if m := re.match(r"^\[(\d)\]$", button):
+        a = int(m.group(1))
+        return lambda x: x*10+a
+    # [*A] mul
+    if m := re.match(r"^\[\*(\d)\]$", button):
+        a = int(m.group(1))
+        return lambda x: x*a
+    # [/A] div
+    if m := re.match(r"^\[/(\d)\]$", button):
+        a = int(m.group(1))
+        return lambda x: x//a
+    # [A->B] replace
+    if m := re.match(r"^\[(\d)->(\d)\]$", button):
+        a, b = m.groups()
+        return lambda x: int(str(x).replace(a,b))
+    if button == "[oct]":
+        return lambda x: int(f"{x:o}")
+    if button == "[bksp]":
+        return lambda x: x//10
+
+test_buttons = list(map(funky_button, "[9] [*9] [/2] [1->9] [oct] [bksp]".split()))
+buttons = list(map(funky_button, button_strs))
+
+# buttons = test_buttons
+
 timer_parse_end=timer_part1_start=perf_counter()
 ############################## PART 1 ##############################
 reachable = {0}
