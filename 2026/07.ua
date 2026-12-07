@@ -77,9 +77,9 @@ $ X is at 100,200
 Names ←
 LineToEq ← ⍣(
   °$"_ is at _,_"
-  ⊓(¯=Names□|∩⋕)
+  ⊓(=Names□|∩⋕)
 | °$"_ is _,_ from _"
-  ⊓(×₋₁=Names□|∩⋕|=Names□)
+  ⊓(=Names□|∩⋕|¯=Names□)
   ⊃(+⊙⋅⋅∘|⋅⊙∘)
 | °$"_ is between _ and _"
   ∩₃(=Names□)
@@ -103,6 +103,6 @@ LineToEq ← ⍣(
 ∩⌞₁SolveWide
 ⊗Names {"SHOVEL" "X"}
 ∩⌞₁⊏
-⍜⊟(⁅¯⍉)
+⍜⊟(⁅⍉)
 ∩/$"_,_"
 ⊓$Part₁$Part₂
