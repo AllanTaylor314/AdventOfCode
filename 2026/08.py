@@ -1,5 +1,5 @@
-from functools import cache
 from itertools import count
+import math
 import os
 from pathlib import Path
 from time import perf_counter
@@ -34,11 +34,14 @@ timer_part1_end=timer_part2_start=perf_counter()
 def nth_tri(n):
     return (n * (n + 1)) // 2
 
-@cache
+# def tri_n(t):
+#     for n in count(1):
+#         if t <= n:
+#             return n
+#         t -= n
+
 def tri_n(t):
-    for n in count(1):
-        if nth_tri(n) >= t:
-            return n
+    return math.ceil((math.sqrt(1+8*t)-1)/2)
 
 def equiv_idx(i, seed): # 1-indexed
     init = i
