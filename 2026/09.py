@@ -8,6 +8,7 @@ timer_script_start=perf_counter()
 SCRIPT_PATH=Path(os.path.realpath(__file__))
 INPUT_PATH=SCRIPT_PATH.parent.parent/"inputs"/Path(SCRIPT_PATH.parent.name,SCRIPT_PATH.stem+".txt")
 DIRECTIONS = [(-1,0),(0,1),(1,0),(0,-1)]
+PRETTY_BOX = str.maketrans("-|F7LJ", "═║╔╗╚╝")
 def add(*ps): return tuple(map(sum,zip(*ps)))
 timer_parse_start=perf_counter()
 ############################## PARSER ##############################
@@ -85,8 +86,11 @@ def possible_traces(p, board, loud = False):
         return True
     return False
 
+tc_tracker = {}
 def total_cost(board):
-    return sum(cost(i,j,c) for (i,j),c in board.items())
+    tc = sum(cost(i,j,c) for (i,j),c in board.items())
+    tc_tracker[tc] = board.copy()
+    return tc
 
 def step(board):
     improved = 0
@@ -94,14 +98,12 @@ def step(board):
         improved += possible_traces(p, board)
     return improved
 
-# not 1196566960
-# not 403348964
-
 def show_board(board):
     mi,mj = max(board)
     for i in range(mi+1):
         for j in range(mj+1):
             c = board[i,j]
+            c = c.translate(PRETTY_BOX)
             print(end=c if len(c) == 1 else '.' if c else 'X')
         print()
 
@@ -110,8 +112,8 @@ prev = 0
 while prev != (p1 := total_cost(global_board)):
     step(global_board)
     prev = p1
-# show_board(global_board)
 
+show_board(global_board)
 p1 = total_cost(global_board)
 print("Part 1:",p1)
 timer_part1_end=timer_part2_start=perf_counter()
@@ -197,6 +199,11 @@ def regions_this_connects(ps,b):
         for p in adj(node, b):
             if p in region_map:
                 local_to_global[region_map[p]].append(connected_region_idx.get(node))
+
+    # Include dummy pairings for self-cycles
+    for local_id in set(region_map.values()):
+        if local_id not in local_to_global:
+            local_to_global[local_id] = [-1,-1]
     return sorted(tuple(sorted(v)) for v in local_to_global.values())
 
 def solve_hole(hole_region: set[tuple[int,int]]):
@@ -259,7 +266,7 @@ def equiv(x,y,m):
 def try_stuff(m, i):
     nr = num_regions(m)
     if i >= len(merge_options):
-        yield 0 if nr == 1 else None
+        yield () if nr == 1 else None
         return
     opts = merge_options[i]
     for cost, merges in opts:
@@ -276,11 +283,17 @@ def try_stuff(m, i):
             for sub_cost in try_stuff(local_m, i + 1):
                 if sub_cost is None:
                     continue
-                yield cost + sub_cost
+                yield (cost,) + sub_cost
 
-p2 = p1 + next(try_stuff(canon_region_map, 0))
-
-print("Part 2:",p2)
+num_p2_solns = 0
+for res in try_stuff(canon_region_map, 0):
+    local_board = reduce(or_, [global_board, *(tc_tracker[c] for c in res)])
+    p2 = p1 + sum(res)
+    show_board(local_board)
+    print("Part 2:",p2)
+    num_p2_solns += 1
+if num_p2_solns != 1:
+    print(f"WARNING: Found {num_p2_solns} solutions for part 2!")
 timer_part2_end=timer_script_end=perf_counter()
 print(f"""Execution times (sec)
 Parse: {timer_parse_end-timer_parse_start:3.3f}
