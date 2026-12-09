@@ -29,9 +29,9 @@ def cost(i,j,c):
 
 global_board = {(i,j):DOT_OPTIONS if c == '.' else c for i,row in enumerate(lines) for j,c in enumerate(row)}
 
-#  >j 1
-# v  8+2
-# i   4
+# +->j 1
+# v   8 2
+# i    4
 CONNECTIVITY = {
     "|": 0b0101,
     "-": 0b1010,
@@ -40,11 +40,6 @@ CONNECTIVITY = {
     "L": 0b0011,
     "J": 0b1001,
     "#": 0b0000,
-    # Fakes
-    "^": 0b0001,
-    ">": 0b0010,
-    "v": 0b0100,
-    "<": 0b1000,
 }
 
 timer_parse_end=timer_part1_start=perf_counter()
@@ -79,53 +74,19 @@ def possible_traces(p, board, loud = False):
             assert ncj & nmj == nmj
             if loud:
                 print(p, c, connects, ncj, nmj)
-            # # Couldn't join but does X
-            # if not ncj and connects: pass
-            # # Must join and does Y
-            # elif nmj and connects: new_options += c
-            # # Could join and does Y
-            # # Could join but doesn't Y
-            # elif ncj and connects: new_options += c
-            # # Must join and doesn't X
-            # # Couldn't join and doesn't Y
-            # elif not ncj and not connects: new_options += c
             must_connect = bool(nmj)
             unknown = bool(ncj - nmj)
             cannot_connect = not ncj
             if unknown or (must_connect and connects) or (cannot_connect and not connects):
                 new_options += c
-
-            # if ncj:
-            #     new_options += c
-            # if nmj and conn:
-            #     new_options += c
         options = new_options
     if board[p] != options:
         board[p] = options
         return True
     return False
 
-    # u = board.get((i-1,j),"#")
-    # r = board.get((i,j+1),"#")
-    # d = board.get((i+1,j),"#")
-    # l = board.get((i,j-1),"#")
-    # char_masks = [(u,1),(r,2),(d,4),(l,8)]
-    # options = list(BASE_COSTS)
-    # for char, mask in char_masks:
-    #     if char == '.':
-    #         continue # Not enough info
-    #     options = [c for c in options if (CONNECTIVITY[c] & mask) == (flip(CONNECTIVITY[char]) & mask)]
-    # return "".join(options)
-
 def total_cost(board):
     return sum(cost(i,j,c) for (i,j),c in board.items())
-
-# for _ in range(100):
-#     for p in board:
-#         pt = possible_traces(p)
-#         if len(pt) == 1:
-#             board[p] = pt
-#     print(total_cost(board))
 
 def step(board):
     improved = 0
@@ -181,21 +142,10 @@ def flood_undetermined(p, value):
         total += flood_undetermined(add(p,d), value)
     return total
 
-
-
 idx = 0
 for p in global_board:
     if flood_region(p, idx):
         idx += 1
-print(idx, "strings")
-
-# mi,mj = max(global_board)
-# for i in range(mi+1):
-#     for j in range(mj+1):
-#         n = connected_region_idx.get((i,j))
-#         print(n%10 if n is not None else " ", end="")
-#     print()
-
 
 idx = 0
 for p in global_board:
@@ -211,15 +161,6 @@ def inflate_set(s):
 
 def set_to_board(s, b=global_board):
     return {p:b.get(p,"#") for p in s}
-
-print(idx, "holes")
-
-# mi,mj = max(global_board)
-# for i in range(mi+1):
-#     for j in range(mj+1):
-#         n = undetermined_region_idx.get((i,j))
-#         print(n%10 if n is not None else " ", end="")
-#     print()
 
 def adj(p,b):
     c = b[p]
@@ -248,8 +189,6 @@ def regionise(b):
             idx += 1
     return region_map
 
-
-
 def regions_this_connects(ps,b):
     edge_nodes = set(b) - ps
     local_to_global = defaultdict(list)
@@ -266,11 +205,9 @@ def solve_hole(hole_region: set[tuple[int,int]]):
     for quantum_board in multiverse(sub_board):
         rtc = regions_this_connects(points, quantum_board)
         if any(x==y for x,y in rtc):
-            # print(f"Skipping {rtc} (1-cycle)")
-            continue # Skip cyclic ones
+            continue # Skip cyclic e.g. (0, 0)
         if len(set(rtc)) < len(rtc):
-            # print(f"Skipping {rtc} (2-cycle)")
-            continue # Skip less directly cyclic ones
+            continue # Skip e.g. (0, 1), (0, 1)
         yield total_cost({p:quantum_board[p] for p in points}), rtc
 
 def unrefined(b):
@@ -292,12 +229,6 @@ def multiverse(b):
         bc[pivot] = c
         yield from multiverse(bc)
 
-# for i, region in enumerate(hole_regions):
-#     print(i)
-#     for opt in solve_hole(region):
-#         print(opt)
-    # if i>10:break
-
 merge_options = sorted((list(solve_hole(region)) for region in hole_regions), key=len)
 
 """
@@ -309,18 +240,15 @@ If l[i] < i, check l[l[i]] etc.
 num_regions = max(connected_region_idx.values()) + 1
 canon_region_map = list(range(num_regions))
 def canon(n, m):
-    while (i := m[n]) != n:
-        n = i
-    return i
+    while n != (n := m[n]): ...
+    return n
 
 def merge(x,y,m):
-    if x == y:
-        return
+    x = canon(x, m)
+    y = canon(y, m)
     if x > y:
         x, y = y, x
-    oy = m[y]
-    m[y] = canon(x,m)
-    merge(oy, x, m)
+    m[y] = x
 
 def num_regions(m):
     return sum(i==n for i,n in enumerate(m))
@@ -328,24 +256,9 @@ def num_regions(m):
 def equiv(x,y,m):
     return canon(x,m) == canon(y,m)
 
-p2 = p1
-i = 0
-# for i, opts in enumerate(merge_options):
-#     if len(opts) != 1:
-#         break
-#     (cost, merges), = opts
-#     p2 += cost
-#     for x,y in merges:
-#         merge(x,y,canon_region_map)
-# else:
-#     i = len(merge_options)
-
 def try_stuff(m, i):
-    # print(i,num_regions(m))
     nr = num_regions(m)
     if i >= len(merge_options):
-        assert nr == len({canon(x,m) for x,_ in enumerate(m)})
-        print(nr)
         yield 0 if nr == 1 else None
         return
     opts = merge_options[i]
@@ -365,9 +278,7 @@ def try_stuff(m, i):
                     continue
                 yield cost + sub_cost
 
-p2 += next(try_stuff(canon_region_map, i))
-# for res in try_stuff(canon_region_map, 0):
-#     print("RESULT:", res)
+p2 = p1 + next(try_stuff(canon_region_map, 0))
 
 print("Part 2:",p2)
 timer_part2_end=timer_script_end=perf_counter()
