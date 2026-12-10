@@ -41,13 +41,38 @@ Mazify ← ⊓∩⊚¬∩₃⌟=@@@S@#
 # newCosts ? currentCosts infWalls
 Step ← ↥↧/↧+₁⊸⬚∞↻A₂
 
-≡◇(
-  Mazify⊜∘⊸≠@\n
-  ⊙(
-    ⊙(⊸↥∞-1˜÷1)
-    ⍜⊡↧₀
-    ⍥⊸Step ∞
-  )
-  ⊙◌/+⊡
+# ≡◇(
+#   Mazify⊜∘⊸≠@\n
+#   ⊙(
+#     ⊙(⊸↥∞-1˜÷1)
+#     ⍜⊡↧₀
+#     ⍥⊸Step ∞
+#   )
+#   ⊙◌/+⊡
+# )
+# /×
+
+# adj ? state map
+Neighbours ← (
+  ⤙⊞+A₂
+  ⊓¤⟜(≠∞⊡)
+  +⊓⌟(×⊙¬|×)
 )
-/×
+
+# costs ? starts spaces
+CostGrid ← (
+  ⊙(⊸↥∞-1˜÷1)
+  ⍜⊡↧₀
+  ⍥⊸Step ∞
+  ⊙◌
+)
+
+# h ? state costs
+Heuristic ← /↥⊡
+
+/×≡◇(
+  Mazify⊜∘⊸≠@\n
+  ⊙⟜CostGrid
+  path(Neighbours ⊙⋅∘|≍⍆|Heuristic ⊙⋅∘)
+  -₁⧻⊢
+)
