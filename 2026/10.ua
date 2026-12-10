@@ -29,9 +29,25 @@ $
 Mazify ← ⊓∩⊚¬∩₃⌟=@@@S@#
 
 ⊜□¬↧↥⬚0⊸⊃↻₋₁↻₁⊸=@\n
-⍚(⊜∘⊸≠@\n)
-/×≡◇(
-  Mazify
-  ≡⌟₂(-1⧻⊢path(▽⤚⊡⊙◌+A₂¤|˜∊))
-  /+
+
+# Part 1, the fast(ish) way
+# /×≡◇(
+#   Mazify⊜∘⊸≠@\n
+#   ≡⌟₂(-1⧻⊢path(▽⤚⊡⊙◌+A₂¤|˜∊))
+#   /+
+# )
+
+# Basically part 1 but finding the whole grid
+# newCosts ? currentCosts infWalls
+Step ← ↥↧/↧+₁⊸⬚∞↻A₂
+
+≡◇(
+  Mazify⊜∘⊸≠@\n
+  ⊙(
+    ⊙(⊸↥∞-1˜÷1)
+    ⍜⊡↧₀
+    ⍥⊸Step ∞
+  )
+  ⊙◌/+⊡
 )
+/×
