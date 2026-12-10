@@ -37,27 +37,8 @@ Mazify ← ⊓∩⊚¬∩₃⌟=@@@S@#
 #   /+
 # )
 
-# Basically part 1 but finding the whole grid
 # newCosts ? currentCosts infWalls
 Step ← ↥↧/↧+₁⊸⬚∞↻A₂
-
-# ≡◇(
-#   Mazify⊜∘⊸≠@\n
-#   ⊙(
-#     ⊙(⊸↥∞-1˜÷1)
-#     ⍜⊡↧₀
-#     ⍥⊸Step ∞
-#   )
-#   ⊙◌/+⊡
-# )
-# /×
-
-# adj ? state map
-Neighbours ← (
-  ⤙⊞+A₂
-  ⊓¤⟜(≠∞⊡)
-  +⊓⌟(×⊙¬|×)
-)
 
 # costs ? starts spaces
 CostGrid ← (
@@ -67,12 +48,22 @@ CostGrid ← (
   ⊙◌
 )
 
+# adj ? state map
+Neighbours ← (
+  ⤙⊞+A₂
+  ⊓¤⟜(≠∞⊡)
+  +⊓⌟(×⊙¬|×)
+)
+
 # h ? state costs
 Heuristic ← /↥⊡
 
-/×≡◇(
+∩/×≡◇(
   Mazify⊜∘⊸≠@\n
   ⊙⟜CostGrid
-  path(Neighbours ⊙⋅∘|≍⍆|Heuristic ⊙⋅∘)
-  -₁⧻⊢
+  ⊃(
+  | /+⊡⊙⋅∘
+  | -₁⧻⊢path(Neighbours ⊙⋅∘|≍⍆|Heuristic ⊙⋅∘)
+  )
 )
+⊓$Part₁$Part₂
