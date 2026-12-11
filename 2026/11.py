@@ -11,14 +11,6 @@ INPUT_PATH = (
     / "inputs"
     / Path(SCRIPT_PATH.parent.name, SCRIPT_PATH.stem + ".txt")
 )
-DIRECTIONS = [(-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1)][::2]
-
-
-def add(*ps):
-    return tuple(map(sum, zip(*ps)))
-
-
-INF = float("inf")
 timer_parse_start = perf_counter()
 ############################## PARSER ##############################
 with open(INPUT_PATH) as file:
@@ -28,8 +20,6 @@ runnable_lines = [line.split(" = ")[1] + " else acc" * ("if" in line) for line i
 
 timer_parse_end = timer_part1_start = perf_counter()
 ############################## PART 1 ##############################
-p1 = 0
-
 acc = 2026
 running_results = []
 for line in runnable_lines:
@@ -93,7 +83,6 @@ class Rule:
 
     @staticmethod
     def combine_ranges(ranges):
-        # print("CMB:", ranges)
         if isinstance(ranges, int):
             return [(ranges, ranges)]
         if isinstance(ranges, tuple):
@@ -115,7 +104,6 @@ class Rule:
                     results[-1] = a,d
                     continue
                 results.append((c,d))
-            # print("CMB>", results)
             if len(results) == 1:
                 return results[0]
             return results
@@ -253,44 +241,10 @@ class GtRule(Rule):
 
 rules = list(map(Rule, lines))
 
-def verify(inp, out, rule):
-    good = True
-    inp = Rule.ensure_ranges(inp)
-    out = Rule.ensure_ranges(out)
-    inp_set = set()
-    for a,b in inp:
-        inp_set.update(range(a,b+1))
-    out_set = set()
-    for a,b in out:
-        out_set.update(range(a,b+1))
-    done_set = set()
-    for i in inp_set:
-        r = rule.apply(i)
-        if r not in out_set:
-            print(f"ERR: {i} -> {r} not in range for {rule}")
-            good = False
-        done_set.add(r)
-    if out_set != done_set:
-        print(rule)
-        print("ERR: in ranges", len(out_set - done_set))
-        print("ERR: produced", done_set - out_set)
-        good = False
-    return good
-
-
 ranges = 2026
 for rule in reversed(rules):
-    # print(rule)
-    og_ranges = ranges
     ranges = rule.unapply_ranges(ranges)
-    if not ranges:
-        raise ValueError
-    fwd = rule.apply_ranges(ranges)
-    # print(ranges)
-    # if og_ranges != fwd:
-    #     print("WRN:", fwd)
-    # if not verify(ranges, og_ranges, rule):
-    #     input()
+
 p2 = Rule.len(ranges)
 print("Part 2:", p2)
 timer_part2_end = timer_script_end = perf_counter()
