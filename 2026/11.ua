@@ -14,6 +14,62 @@ Forward ← ⨬(
 | ⨬+˜-⊙⊙⋅⋅∘
 )◡⋅⋅⨬<>°⊟₄
 
+# acc ? ins acc
+SimpleBack ← (
+  °⊟↙₂
+  ⨬-˜-
+  ⍆ # Should handle the X - acc case better
+)
+
+# listOfRanges ? ins range
+SplitRange ← (
+  -¬°⊟↘₂
+  ⊓⟜+₁°⊟
+  ⤙⊙⊙◌
+  ⊟∩⊟
+  ⍜⍉≡⍆
+  ▽⊸≡/≥
+)
+
+SimpleMerge ← ⍣(
+  ⍜(↙₋₂
+  | ∩°⊟°⊟
+    ⨬([⊙⋅↥]
+    | ⊟∩⊟
+    )◡(>+₁⋅⊙∘)
+  )
+| ∘)
+
+# MergePass ← ∧⍜↙SimpleMerge°⊏
+FullMerge ← ∧⍜↘SimpleMerge¯⇌°⊏
+
+# FullMerge ← ⍥MergePass ∞
+
+# Merge ← (
+#   ⍜(-₁°⊟⍉|?
+#   )
+# )
+
+# Ideally for this it would take a range pair
+# and return a list of range pairs. Might need
+# a function to split ranges in advance
+# and another to recombine them
+Back ← (
+  #   dump△
+  #   &p⊟◡⋅⊃(⧻|/-/++[0_1])
+  ⬚NaN≡⌞(
+    ⟜⊸SimpleBack
+    ⟜∩⌞SplitRange
+    °⊟↘₂
+    ¬∩⌞₂⊸⨬≥≤
+    ∩(⊡⊚)
+    ⬚NaN⊟
+  )
+  ⍆♭₂
+  ▽≡/↥⊸≠NaN
+  FullMerge
+)
+
 $ acc = acc + 48 if acc < 460
 $ acc = 1538 - acc
 $ acc = 2109 - acc if acc > 1055
@@ -29,4 +85,10 @@ $ acc = acc + -359
 ⍣(&fras"../inputs/2026/11.txt"◌|∘)
 ⊜[ParseLine]⊸≥@ 
 2026
-˜∧Forward
+⤙˜∧Forward
+⇌
+˜∧Back [2026_2026]
+# /-/++[0_1]
+# /+≡(+₁/-)
+/++₁/-⍉
+˜⊓$Part₁$Part₂
