@@ -56,7 +56,7 @@ FullMerge ← ∧⍜↘SimpleMerge¯⇌°⊏
 # and another to recombine them
 Back ← (
   #   dump△
-  #   &p⊟◡⋅⊃(⧻|/-/++[0_1])
+  &p$"_ ranges, _ values"◡⋅⊃(⧻|/+≡(+₁/-))
   ⬚NaN≡⌞(
     ⟜⊸SimpleBack
     ⟜∩⌞SplitRange
